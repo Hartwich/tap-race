@@ -1,5 +1,5 @@
 import { tapRaceText } from "./catalogText.js";
-﻿import type { GameManifest } from "@open-party-lab/game-core";
+import type { GameManifest } from "@open-party-lab/game-core";
 
 export const tapRaceManifest = {
   id: "tap-race",
@@ -17,6 +17,10 @@ export const tapRaceManifest = {
   ownsScreens: ["round_intro", "result"],
   visual: { accent: "#5b8f7d", icon: "hand", eyebrow: "Mash" },
   audio: { track: { profile: "arcade", bpm: 148, rootMidi: 65, masterGain: 0.16 } },
+  broadcast: {
+    hostStateIntervalMs: 33,
+    controllerStateIntervalMs: 110
+  },
 } as const satisfies GameManifest;
 
 export const manifest = tapRaceManifest;

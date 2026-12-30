@@ -55,11 +55,7 @@ export function buildCourse(halfWidth: number, lanes: readonly number[], palette
   const sand = ["#9a6447", "#bc825a", "#cc9367", "#b77955", "#d1a078"].map((color) => paint(color));
   const moss = ["#73823a", "#8c9345", "#a6a359"].map((color) => paint(color));
   const pine = ["#385b42", "#486844", "#65814d"].map((color) => paint(color));
-  const wood = paint("#bc692d", 0.58);
-  const rung = paint("#dd9549", 0.55);
-  const grain = paint("#e6a157", 0.6);
   const iron = paint("#59443a", 0.52, 0.25);
-  const brass = paint("#f3c078", 0.33, 0.36);
   const checkers = [paint("#fff2d1"), paint("#d86e34")];
 
   // Offset layers and protruding stone faces leave the ladder silhouette clear.
@@ -118,26 +114,32 @@ export function buildCourse(halfWidth: number, lanes: readonly number[], palette
     }
   }
 
-  lanes.forEach((x, index) => {
-    const lanePaint = paint(palette[index], 0.48);
-    for (const sign of [-1, 1]) {
-      const railX = x + ladderHalfWidth * sign;
-      part(scenery, rod, wood, railX, finishHeight / 2 + 0.14, ladderDepth, 0.185, finishHeight + 0.38, 0.18);
-      part(scenery, rod, grain, railX - 0.027, finishHeight / 2 + 0.14, ladderDepth + 0.076,
-        0.035, finishHeight + 0.2, 0.026);
-      part(scenery, rod, brass, railX, finishHeight + 0.32, ladderDepth, 0.23, 0.19, 0.23);
-      part(scenery, rod, lanePaint, railX, 0.14, ladderDepth, 0.204, 0.18, 0.201);
-      for (const y of [0.82, 2.43, 4.02, 5.59]) {
-        part(scenery, bevel, iron, railX + sign * 0.08, y, 0.52, 0.31, 0.21, 0.61);
-        const bolt = part(scenery, rod, brass, railX + sign * 0.15, y, 0.831, 0.064, 0.04, 0.064);
-        bolt.rotation.x = Math.PI / 2;
+  if (lanes.length > 0) {
+    const wood = paint("#bc692d", 0.58);
+    const rung = paint("#dd9549", 0.55);
+    const grain = paint("#e6a157", 0.6);
+    const brass = paint("#f3c078", 0.33, 0.36);
+    lanes.forEach((x, index) => {
+      const lanePaint = paint(palette[index], 0.48);
+      for (const sign of [-1, 1]) {
+        const railX = x + ladderHalfWidth * sign;
+        part(scenery, rod, wood, railX, finishHeight / 2 + 0.14, ladderDepth, 0.185, finishHeight + 0.38, 0.18);
+        part(scenery, rod, grain, railX - 0.027, finishHeight / 2 + 0.14, ladderDepth + 0.076,
+          0.035, finishHeight + 0.2, 0.026);
+        part(scenery, rod, brass, railX, finishHeight + 0.32, ladderDepth, 0.23, 0.19, 0.23);
+        part(scenery, rod, lanePaint, railX, 0.14, ladderDepth, 0.204, 0.18, 0.201);
+        for (const y of [0.82, 2.43, 4.02, 5.59]) {
+          part(scenery, bevel, iron, railX + sign * 0.08, y, 0.52, 0.31, 0.21, 0.61);
+          const bolt = part(scenery, rod, brass, railX + sign * 0.15, y, 0.831, 0.064, 0.04, 0.064);
+          bolt.rotation.x = Math.PI / 2;
+        }
       }
-    }
-    for (let index = 0; index < 12; index += 1) {
-      const step = part(scenery, rod, rung, x, 0.32 + index * 0.51, ladderDepth, 0.12, 1.12, 0.13);
-      step.rotation.z = Math.PI / 2;
-    }
-  });
+      for (let index = 0; index < 12; index += 1) {
+        const step = part(scenery, rod, rung, x, 0.32 + index * 0.51, ladderDepth, 0.12, 1.12, 0.13);
+        step.rotation.z = Math.PI / 2;
+      }
+    });
+  }
 
   const course = batchScenery(scenery);
   // These are reused across batches. Keep the shared primitives in one owner.

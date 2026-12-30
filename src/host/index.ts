@@ -72,6 +72,7 @@ function mountTapRace(root: unknown, source: HostGameStateSource): () => void {
   let ids: string[] = [];
   let lanes: Array<{ label: HTMLLIElement; name: HTMLElement; count: HTMLElement; marker: HTMLElement }> = [];
   let layout = layoutCourse(1280, 720, 0);
+  let lastScoresSig = "";
 
   function resize(): void {
     const { clientWidth: width, clientHeight: height } = view;
@@ -141,16 +142,22 @@ function mountTapRace(root: unknown, source: HostGameStateSource): () => void {
       setText(noPoints, copy.noPoints);
       setText(nextRound, copy.next);
       noPoints.hidden = entries.length > 0;
-      scores.replaceChildren(...entries.map((entry, index) => {
-        const row = element("li", "");
-        row.append(
-          element("span", "tr-result-rank", String(index + 1)),
-          element("strong", "tr-result-name", names.get(entry.playerId) ?? entry.playerId),
-          element("span", "tr-result-delta", `${entry.delta >= 0 ? "+" : ""}${entry.delta}`),
-          element("strong", "tr-result-total", String(entry.total))
-        );
-        return row;
-      }));
+      const scoresSig = entries
+        .map((entry) => `${entry.playerId}:${names.get(entry.playerId) ?? entry.playerId}:${entry.delta}:${entry.total}`)
+        .join("|");
+      if (scoresSig !== lastScoresSig) {
+        lastScoresSig = scoresSig;
+        scores.replaceChildren(...entries.map((entry, index) => {
+          const row = element("li", "");
+          row.append(
+            element("span", "tr-result-rank", String(index + 1)),
+            element("strong", "tr-result-name", names.get(entry.playerId) ?? entry.playerId),
+            element("span", "tr-result-delta", `${entry.delta >= 0 ? "+" : ""}${entry.delta}`),
+            element("strong", "tr-result-total", String(entry.total))
+          );
+          return row;
+        }));
+      }
     } else {
       setText(title, winner ? copy.wins(winner) : copy.title);
       const status = introPhases.has(phase)
